@@ -23,6 +23,14 @@ for i=1:size(R_list,2)
         prop_matrix = [prop_matrix; R_list(1,i) 0 0];
     end
 end
+
+parts = [];
+for i = 1:size(R_list,2)
+    for j = 1:R_list(2,i)
+        parts = [parts; R_list(1,i) 0 0];
+    end
+end
+
 for i=1:size(C_list,2)
     for j=1:C_list(2,i)
         prop_matrix = [prop_matrix; 0 C_list(1,i) 0];
