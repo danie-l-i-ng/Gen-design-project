@@ -1,14 +1,16 @@
-function c = mutate(c)
+function c = mutate(c,n_bin)
 % one change per child: change a type, add a part, or remove a part
-gn = get_global_nodes(bits_to_adj(c.bits));
-if any(gn == 0), return, end            % already broken: leave it (it gets the penalty)
-netlist = reshape(gn, 2, []).';          % the circuit these bits actually make
-types   = c.types;
-k       = numel(types);
+gn = get_global_nodes(bits_to_adj(c.bits));       % the circuit these bits actually make
+if any(gn == 0), return, end
+netlist = reshape(gn, 2, []).';
+types = c.types;
+k = numel(types);
+unused = setdiff(1:n_bin, types);                 % bin rows this circuit isn't using
+new_part = unused(randi(numel(unused)));
 
 switch randi(3)
     case 1  % change one part's type
-        types(randi(k)) = randi(3);
+        types(randi(k)) = new_part;
 
     case 2  % add a part, same rules as generate_candidate
         next_node = max(netlist(:)) + 1;
@@ -22,7 +24,7 @@ switch randi(3)
             case 3  % bridge
                 netlist(k+1,:) = randperm(next_node-1, 2);
         end
-        types(k+1) = randi(3);
+         types(k+1) = new_part;
 
     case 3  % remove a part (never part 1, the output element)
         if k < 2, return, end

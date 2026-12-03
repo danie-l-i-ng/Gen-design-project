@@ -1,4 +1,4 @@
-function [best, f_best, history] = genetic_algorithm(population, bode_data, prop_matrix, n_gen, p_mut, input_node, ground_node, v_IN)
+function [best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, parts, n_gen, p_mut, input_node, ground_node, v_IN)
 % Basic genetic algorithm (Martins & Ning, Ch. 7):
 %   evaluate -> select -> crossover -> mutate, repeated for n_gen generations
 %
@@ -13,12 +13,13 @@ warning('off', 'MATLAB:nearlySingularMatrix');
 tol=sqrt(eps);
 
 np      = numel(population);
+n_bin   = size(parts, 1); 
 history = zeros(n_gen, 1);
 
 % 1) evaluate the initial population
-f = evaluate(population, bode_data, prop_matrix, input_node, ground_node, v_IN);
+f = evaluate(population, bode_data, parts, input_node, ground_node, v_IN);
 
-stall_limit = 20;   % stop after this many generations with no improvement
+stall_limit = 40;   % stop after this many generations with no improvement
 stall = 0;
 
 for gen = 1:n_gen
@@ -34,11 +35,13 @@ for gen = 1:n_gen
     children = parents;
     for ii = 1:2:np-1
         [children(ii), children(ii+1)] = crossover(parents(ii), parents(ii+1));
+        children(ii).types   = fix_repeats(children(ii).types, n_bin);       
+        children(ii+1).types = fix_repeats(children(ii+1).types, n_bin);
     end
 
     % 4) mutation
     for ii = 1:np
-        children(ii) = mutate(children(ii));
+        children(ii) = mutate(children(ii), n_bin);
     end
 
     % elitism: the best circuit always survives unchanged
@@ -46,8 +49,9 @@ for gen = 1:n_gen
 
     % 5) new generation
     population = children;
-    f = evaluate(population, bode_data, input_node, ground_node, v_IN);
-    history(gen) = min(f);
+    f = evaluate(population, bode_data, parts, input_node, ground_node, v_IN);
+    [history(gen), i_best] = min(f);
+    best_hist(gen) = population(i_best);
     fprintf('generation %d: best f = %g\n', gen, history(gen));
 
     if gen > 1 && history(gen) >= history(gen-1)

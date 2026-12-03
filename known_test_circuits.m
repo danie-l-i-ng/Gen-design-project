@@ -1,4 +1,4 @@
-function [adj_matrix,prop_matrix,parts]=known_test_circuits(circuit_type)
+function [adj_matrix,prop_matrix, parts]=known_test_circuits(circuit_type)
 % KNOWN_TEST_CIRCUITS gives a test circuit
 %   INPUTS: circuit_type - a string defining the desired test circuit
 %           R - resistors input
@@ -19,21 +19,21 @@ L_list = [1e-6 3.3e-6 6.8e-6 15e-6 33e-6 100e-6 220e-6 470e-6 1e-3 3.3e-3;
 % shorthand for the values in each list
 r = R_list(1,:);  c = C_list(1,:);  l = L_list(1,:);
 
-% build prop_matrix
-prop_matrix = [];
-for i=1:size(R_list,2)
-    for j=1:R_list(2,i)
-        prop_matrix = [prop_matrix; R_list(1,i) 0 0];
+% build parts bin
+parts = [];
+for i = 1:size(R_list,2)
+    for j = 1:R_list(2,i)
+        parts = [parts; R_list(1,i) 0 0];
     end
 end
-for i=1:size(C_list,2)
-    for j=1:C_list(2,i)
-        prop_matrix = [prop_matrix; 0 C_list(1,i) 0];
+for i = 1:size(C_list,2)
+    for j = 1:C_list(2,i)
+        parts = [parts; 0 C_list(1,i) 0];
     end
 end
-for i=1:size(L_list,2)
-    for j=1:L_list(2,i)
-        prop_matrix = [prop_matrix; 0 0 L_list(1,i)];
+for i = 1:size(L_list,2)
+    for j = 1:L_list(2,i)
+        parts = [parts; 0 0 L_list(1,i)];
     end
 end
 

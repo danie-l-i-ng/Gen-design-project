@@ -1,4 +1,4 @@
-function [population_output]=generate_candiate(population_size,size_range,rule_chances,part_type_chances)
+function [population_output]=generate_candiate(population_size,size_range,rule_chances,parts)
 %   GENERATE_CANDIATE: generates a population of candidates for the genetic
 %                       algorithm
 %   INPUTS: population_size -
@@ -17,9 +17,9 @@ for ii=1:1:population_size
         seed_size=randi([1, size_kk]);
 
         % pick the type
-        types=zeros(1,size_kk);
+        types     = randperm(size(parts,1), size_kk);
         for p=1:size_kk
-            types(p)=find(rand <= cumsum(part_type_chances), 1);
+            types(p)=find(rand <= cumsum(parts), 1);
         end
 
         % setup the seed
