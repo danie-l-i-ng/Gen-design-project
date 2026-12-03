@@ -1,4 +1,4 @@
-function [best, f_best, history] = genetic_algorithm(population, bode_data, n_gen, p_mut, input_node, ground_node, v_IN)
+function [best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, n_gen, p_mut, input_node, ground_node, v_IN)
 % Basic genetic algorithm (Martins & Ning, Ch. 7):
 %   evaluate -> select -> crossover -> mutate, repeated for n_gen generations
 %
@@ -16,7 +16,8 @@ np      = numel(population);
 history = zeros(n_gen, 1);
 
 % 1) evaluate the initial population
-f = evaluate(population, bode_data, input_node, ground_node, v_IN);
+cache = containers.Map();
+f = evaluate(population, bode_data, input_node, ground_node, v_IN, cache);
 
 stall_limit = 20;   % stop after this many generations with no improvement
 stall = 0;
@@ -46,8 +47,9 @@ for gen = 1:n_gen
 
     % 5) new generation
     population = children;
-    f = evaluate(population, bode_data, input_node, ground_node, v_IN);
-    history(gen) = min(f);
+    f = evaluate(population, bode_data, input_node, ground_node, v_IN, cache);
+    [history(gen), i_best] = min(f);
+    best_hist(gen) = population(i_best);
     fprintf('generation %d: best f = %g\n', gen, history(gen));
 
     if gen > 1 && history(gen) >= history(gen-1)

@@ -70,7 +70,7 @@ bode_data=[frequency_vector', FRF_mag, FRF_phase];
 % [f] = fitness(individual,prop_matrix_diff,output_element,bode_data,input_node,ground_node,v_IN)
 
 population = generate_candiate(100, [1 20], [0.33 0.33 0.34], [0.33 0.33 0.34]);
-[best, f_best, history] = genetic_algorithm(population, bode_data, 50, 0.01, input_node, ground_node, v_IN);
+[best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, 50, 0.01, input_node, ground_node, v_IN);
 figure; semilogy(history); xlabel('generation'); ylabel('best f'); grid on;
 
 
@@ -133,14 +133,37 @@ labels{1} = [labels{1} ' (out)'];
 % highlight(h, 'Edges', find(G.Edges.Weight == 1), 'EdgeColor', 'r', 'LineWidth', 3);
 % title(sprintf('Best circuit (%d parts), f = %.3g', k, f_best));
 
-% GA best
-gn = get_global_nodes(adj);
-draw_schematic(reshape(gn, 2, []).', best.types, sprintf('GA best, f = %.3g', f_best));
+% % GA best
+% gn = get_global_nodes(adj);
+% draw_schematic(reshape(gn, 2, []).', best.types, sprintf('GA best, f = %.3g', f_best));
+% 
+% % target, for comparison
+% gn_t = get_global_nodes(adj_matrix);
+% [~, types_t] = max(prop_matrix ~= 0, [], 2);
+% draw_schematic(reshape(gn_t, 2, []).', types_t, 'Target');
 
-% target, for comparison
-gn_t = get_global_nodes(adj_matrix);
-[~, types_t] = max(prop_matrix ~= 0, [], 2);
-draw_schematic(reshape(gn_t, 2, []).', types_t, 'Target');
+[best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, 50, 0.01, input_node, ground_node, v_IN);
+
+fig = figure('Color', 'w');
+gif_name = 'ga_evolution.gif';
+for g = 1:numel(best_hist)
+    % decode bits (don't use .netlist, crossover doesn't update it)
+    b = best_hist(g).bits;
+    n = (1 + sqrt(1 + 8*numel(b))) / 2;
+    A = zeros(n); A(tril(true(n), -1)) = b; adj = A + A.';
+    gn = get_global_nodes(adj);
+
+    draw_schematic(reshape(gn, 2, []).', best_hist(g).types, ...
+        sprintf('Generation %d,  f = %.3g', g, history(g)), fig);
+    drawnow
+
+    [img, map] = rgb2ind(frame2im(getframe(fig)), 256);
+    if g == 1
+        imwrite(img, map, gif_name, 'gif', 'LoopCount', Inf, 'DelayTime', 0.3);
+    else
+        imwrite(img, map, gif_name, 'gif', 'WriteMode', 'append', 'DelayTime', 0.3);
+    end
+end
 
 
 
@@ -154,7 +177,7 @@ draw_schematic(reshape(gn_t, 2, []).', types_t, 'Target');
 
 
 
-function draw_schematic(netlist, types, plot_title)
+function draw_schematic(netlist, types, plot_title, fig)
 % DRAW_SCHEMATIC  Draws a circuit as a schematic.
 %   netlist    - k x 2, the two nodes of each part (1 = IN, 2 = GND, 3+ = internal)
 %   types      - part types (1 = R, 2 = C, 3 = L); part 1 is the output
@@ -196,7 +219,9 @@ y = -row;                                   % row 1 at the top
 y_bot = -(numel(row_end) + 1);              % bottom wire with the source
 x_gnd = xpos(2);
 
-figure('Color', 'w'); hold on; axis equal; axis off;
+if nargin < 4, fig = figure('Color', 'w'); end
+figure(fig); clf;
+hold on; axis equal; axis off; title(plot_title); lw = 1.5;
 title(plot_title);
 lw = 1.5;
 
