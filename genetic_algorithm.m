@@ -1,4 +1,4 @@
-function [best, f_best, history] = genetic_algorithm(population, bode_data, n_gen, p_mut, input_node, ground_node, v_IN)
+function [best, f_best, history] = genetic_algorithm(population, bode_data, prop_matrix, n_gen, p_mut, input_node, ground_node, v_IN)
 % Basic genetic algorithm (Martins & Ning, Ch. 7):
 %   evaluate -> select -> crossover -> mutate, repeated for n_gen generations
 %
@@ -16,7 +16,7 @@ np      = numel(population);
 history = zeros(n_gen, 1);
 
 % 1) evaluate the initial population
-f = evaluate(population, bode_data, input_node, ground_node, v_IN);
+f = evaluate(population, bode_data, prop_matrix, input_node, ground_node, v_IN);
 
 stall_limit = 20;   % stop after this many generations with no improvement
 stall = 0;

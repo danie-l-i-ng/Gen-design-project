@@ -70,7 +70,7 @@ bode_data=[frequency_vector', FRF_mag, FRF_phase];
 % [f] = fitness(individual,prop_matrix_diff,output_element,bode_data,input_node,ground_node,v_IN)
 
 population = generate_candiate(100, [1 20], [0.33 0.33 0.34], [0.33 0.33 0.34]);
-[best, f_best, history] = genetic_algorithm(population, bode_data, 50, 0.01, input_node, ground_node, v_IN);
+[best, f_best, history] = genetic_algorithm(population, bode_data, prop_matrix, 50, 0.01, input_node, ground_node, v_IN);
 figure; semilogy(history); xlabel('generation'); ylabel('best f'); grid on;
 
 
