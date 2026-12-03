@@ -19,10 +19,6 @@ close all;
 % Data
 
 % Parameters
-R = 1e3; % Ohms
-C = 10e-6; % Farad
-L = 1e-6; % Henry
-
 
 input_node = 1;
 ground_node = 2;
@@ -39,7 +35,7 @@ circuit_type="VeryComplicated";
 % circuit_type="RCL_2_Resistors_Parallel";
 % circuit_type="RCL_R_C_I_Parallel";
 
-[adj_matrix,prop_matrix]=known_test_circuits(circuit_type,R,C,L);
+[adj_matrix,prop_matrix, parts]=known_test_circuits(circuit_type);
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Evaluator
