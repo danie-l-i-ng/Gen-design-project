@@ -1,4 +1,4 @@
-function [adj_matrix,prop_matrix]=known_test_circuits(circuit_type,R,C,L)
+function [adj_matrix,prop_matrix,parts]=known_test_circuits(circuit_type)
 % KNOWN_TEST_CIRCUITS gives a test circuit
 %   INPUTS: circuit_type - a string defining the desired test circuit
 %           R - resistors input
@@ -15,6 +15,9 @@ C_list = [100e-6 10e-6  22e-9 104e-9;
           2      2      2     2];
 L_list = [1e-6 3.3e-6 6.8e-6 15e-6 33e-6 100e-6 220e-6 470e-6 1e-3 3.3e-3;
           1    1      1      1     1     1      1      1      1    1];
+
+% shorthand for the values in each list
+r = R_list(1,:);  c = C_list(1,:);  l = L_list(1,:);
 
 % build prop_matrix
 prop_matrix = [];
@@ -41,7 +44,6 @@ for i=1:size(L_list,2)
         prop_matrix = [prop_matrix; 0 0 L_list(1,i)];
     end
 end
-disp(prop_matrix)
 
 if circuit_type == "Standard"
 
@@ -50,6 +52,10 @@ if circuit_type == "Standard"
         1 0 0 1 0;
         0 0 1 0 1;
         0 1 0 1 0];
+
+    prop_matrix = [r(4) 0    0;       % 330 Ohm
+        0    c(4) 0;       % 104 nF
+        0    0    l(7)];   % 220 uH
 
     % Very Large & Complicated Circuit
 elseif circuit_type == "VeryComplicated"
@@ -71,6 +77,17 @@ elseif circuit_type == "VeryComplicated"
 
     adj_matrix=adj_matrix+transpose(adj_matrix);
 
+    prop_matrix = [0    0    l(5);    % 33 uH
+        0    c(2) 0;       % 10 uF
+        r(5) 0    0;       % 1 kOhm
+        r(2) 0    0;       % 100 Ohm
+        0    0    l(2);    % 3.3 uH
+        0    c(3) 0;       % 22 nF
+        r(8) 0    0;       % 10 kOhm
+        0    c(1) 0;       % 100 uF
+        0    0    l(8);    % 470 uH
+        r(6) 0    0];      % 2 kOhm
+
     % Standard RCL circuit with 2 Resistors in Parallel
 elseif circuit_type == "RCL_2_Resistors_Parallel"
 
@@ -80,6 +97,11 @@ elseif circuit_type == "RCL_2_Resistors_Parallel"
         0 0 1 0 1 1;
         0 0 1 1 0 1;
         1 0 0 1 1 0];
+
+    prop_matrix = [0    c(4) 0;       % 104 nF
+        r(7) 0    0;       % 5 kOhm
+        r(9) 0    0;       % 100 kOhm
+        0    0    l(10)];  % 3.3 mH
 
     % RCL Circuit with resistor, capacitor, and inductor in parallel
 
@@ -92,6 +114,12 @@ elseif circuit_type == "RCL_R_C_I_Parallel"
         0 1 1 1 0 1 0; 
         0 0 1 1 1 0 1; 
         1 0 0 0 0 1 0];
+
+    prop_matrix = [0    c(2) 0;       % 10 uF
+        r(3) 0    0;       % 220 Ohm
+        0    0    l(4);    % 15 uH
+        r(6) 0    0;       % 2 kOhm
+        0    0    l(6)];   % 100 uH
 end
 
 end
