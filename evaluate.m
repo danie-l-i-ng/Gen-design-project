@@ -1,4 +1,4 @@
-function f = evaluate(population, bode_data, parts, input_node, ground_node, v_IN)
+function f = evaluate(population, bode_data, parts, input_node, ground_node, v_IN, size_penal)
 %   evaluate: evaluates the candidate circuits
 %   INPUTS: population - 
 %           bode_data - 
@@ -14,7 +14,7 @@ for ii = 1:numel(population)
     prop = parts(population(ii).types, :);      
     try
         % calling the fitness function
-        f(ii) = fitness(population(ii).bits, prop, 1, bode_data, input_node, ground_node, v_IN);
+        f(ii) = fitness(population(ii).bits, prop, 1, bode_data, input_node, ground_node, v_IN, size_penal);
     catch
         f(ii) = 1e10;
     end
