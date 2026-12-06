@@ -5,6 +5,8 @@ function draw_schematic(netlist, prop, plot_title, ax)
 %   plot_title - text for the title
 %   fig        - (optional) figure to draw in
 
+%% The function was created with the help of Generative A.I.
+
 [~, types] = max(prop ~= 0, [], 2);         % 1 = R, 2 = C, 3 = L
 vals = max(prop, [], 2);                    % each part's value
 

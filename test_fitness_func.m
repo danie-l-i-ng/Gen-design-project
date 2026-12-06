@@ -44,38 +44,21 @@ circuit_type="VeryComplicated";
 
 bode_data=[frequency_vector', FRF_mag, FRF_phase];
 
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% % Applying a Different Test Circuit
-% 
-% circuit_type_diff="Standard";
-% %circuit_type_diff="VeryComplicated";
-% % circuit_type_diff="RCL_2_Resistors_Parallel";
-% % circuit_type_diff="RCL_R_C_I_Parallel";
-% 
-% [adj_matrix_diff,prop_matrix_diff]=known_test_circuits(circuit_type_diff,R,C,L);
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Testing Fitness Function
 
-% nn=size(adj_matrix_diff,1);
-% individual=[];
-% for rr = 1:nn-1
-%     individual = [individual, adj_matrix_diff(rr, rr+1:nn)];
-% end
-% 
-% [f] = fitness(individual,prop_matrix_diff,output_element,bode_data,input_node,ground_node,v_IN)
-
 population = generate_candiate(100, [1 20], [0.33 0.33 0.34], parts);
 
-[best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, parts, 100, 0.01, input_node, ground_node, v_IN);
+[best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, parts, 2, 0.01, input_node, ground_node, v_IN);
 
 figure; semilogy(history); xlabel('generation'); ylabel('best f'); grid on; set(gcf,'color','w');
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%
+% Results & Graphics
+%% The code below was created with the help of Generative A.I.
 
-%% best circuit vs target
+% best circuit vs target
 % decode best.bits into its adjacency matrix
 nb = numel(best.bits);  n = (1 + sqrt(1 + 8*nb)) / 2;
 adj = zeros(n);  k = 0;
@@ -97,50 +80,14 @@ subplot(2,1,2);
 semilogx(frequency_vector, FRF_phase, frequency_vector, phase_best, '--');
 ylabel('Phase (deg)'); xlabel('\omega (rad/s)'); grid on; set(gcf,'color','w');
 
-%% schematics
+% schematics
 gn = get_global_nodes(adj);
 draw_schematic(reshape(gn, 2, []).', prop, sprintf('GA best, f = %.3g', f_best));
 
 gn_t = get_global_nodes(adj_matrix);
 draw_schematic(reshape(gn_t, 2, []).', prop_matrix, 'Target');
 
-% %% gifs: best circuit + its bode plot each generation
-% fig   = figure('Color', 'w');                       % schematic
-% fig_b = figure('Color', 'w');                       % bode
-% mag_t   = 20*log10(FRF_mag);
-% mag_lim = [min(mag_t) - 20, max(mag_t) + 20];       % fixed axes so frames don't jump
-% ph_lim  = [min(FRF_phase) - 30, max(FRF_phase) + 30];
-% 
-% for g = 1:numel(best_hist)
-%     % decode bits (don't use .netlist, crossover doesn't update it)
-%     b = best_hist(g).bits;
-%     n = (1 + sqrt(1 + 8*numel(b))) / 2;
-%     A = zeros(n); A(tril(true(n), -1)) = b; adj_g = A + A.';
-%     prop_g = parts(best_hist(g).types, :);
-%     gtitle = sprintf('Generation %d,  f = %.3g', g, history(g));
-% 
-%     % schematic frame
-%     gn = get_global_nodes(adj_g);
-%     draw_schematic(reshape(gn, 2, []).', prop_g, gtitle, fig);
-%     drawnow
-%     add_frame(fig, 'ga_evolution.gif', g == 1);
-% 
-%     % bode frame
-%     [mag_g, phase_g] = eval_circuit(adj_g, prop_g, 1, frequency_vector, input_node, ground_node, v_IN);
-%     figure(fig_b); clf;
-%     subplot(2,1,1);
-%     semilogx(frequency_vector, mag_t, 'k', frequency_vector, 20*log10(mag_g), 'r--', 'LineWidth', 1.5); set(gcf,'color','w');
-%     ylim(mag_lim); ylabel('Magnitude (dB)'); grid on;
-%     legend('target', 'GA best', 'Location', 'southwest');
-%     title(gtitle);
-%     subplot(2,1,2);
-%     semilogx(frequency_vector, FRF_phase, 'k', frequency_vector, phase_g, 'r--', 'LineWidth', 1.5); set(gcf,'color','w');
-%     ylim(ph_lim); ylabel('Phase (deg)'); xlabel('\omega (rad/s)'); grid on;
-%     drawnow
-%     add_frame(fig_b, 'ga_bode.gif', g == 1);
-% end
-
-%% gifs: best circuit + its bode plot each generation (2 separate gifs)
+% gifs: best circuit + its bode plot each generation (2 separate gifs)
 fig   = figure('Color', 'w');                       % schematic
 fig_b = figure('Color', 'w');                       % bode
 mag_t   = 20*log10(FRF_mag);
@@ -178,14 +125,11 @@ for g = 1:numel(best_hist)
     add_frame(fig_b, 'ga_bode.gif', g == 1);
 end
 
-
-
-
-
-
-
-
-
-
-
-
+% % draw the target, the GA best and the initial population in any domain
+% system_type = "bondgraph";   % "electrical", "translational", "rotational", "fluid" or "bondgraph"
+% 
+% gn_t = get_global_nodes(adj_matrix);
+% draw_system(reshape(gn_t, 2, []).', prop_matrix, 'Target', system_type);
+% 
+% gn_b = get_global_nodes(adj);
+% draw_system(reshape(gn_b, 2, []).', prop, sprintf('GA best, f = %.3g', f_best), system_type);

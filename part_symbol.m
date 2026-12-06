@@ -1,4 +1,6 @@
 function [sx, sy] = part_symbol(type)
+
+%% The function was created with the help of Generative A.I.
 % symbol drawn from x = -0.3 to 0.3
 switch type
     case 1  % resistor: zigzag
