@@ -30,6 +30,6 @@ ground_node = 2;
 v_IN=1;
 [best, f_best, history, best_hist] = genetic_algorithm(population, FRF_data, prop_mat, num_generations, stall_generations, 0.01, input_node, ground_node, v_IN);
 
-graphics(best, f_best, history, best_hist, prop_mat, FRF_data)
+graphics(best, f_best, history, best_hist, prop_mat, FRF_data, param.graphics)
 
 end
