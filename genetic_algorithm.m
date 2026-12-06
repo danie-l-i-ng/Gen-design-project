@@ -1,4 +1,4 @@
-function [best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, parts, n_gen, n_stall, p_mut, input_node, ground_node, v_IN)
+function [best, f_best, history, best_hist] = genetic_algorithm(population, bode_data, parts, n_gen, n_stall, p_mut, input_node, ground_node, v_IN, size_penal)
 % population : 1 x np struct array from generate_candiate, with fields
 %              bits  - the individual (unwrapped adjacency matrix)
 %              types - 1 x k part types (1 = R, 2 = C, 3 = L)
@@ -46,7 +46,7 @@ for gen = 1:n_gen
 
     % new generation
     population = children;
-    f = evaluate(population, bode_data, parts, input_node, ground_node, v_IN);
+    f = evaluate(population, bode_data, parts, input_node, ground_node, v_IN, size_penal);
     [history(gen), i_best] = min(f);
     best_hist(gen) = population(i_best);
     fprintf('generation %d: best f = %g\n', gen, history(gen));

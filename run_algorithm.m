@@ -19,6 +19,7 @@ size_range = param.generation.size_range;
 rule_weights = param.generation.rule_weights;
 num_generations = param.optimization.num_generations;
 stall_generations = param.optimization.stall_generations;
+size_penal = param.optimization.size_penal;
 
 % get property matrix from lists of resistors, capacitors, and inductors
 prop_mat = build_property_matrix(r_list,c_list,l_list);
@@ -28,7 +29,7 @@ population = generate_candiate(num_population, size_range, rule_weights, prop_ma
 input_node = 1;
 ground_node = 2;
 v_IN=1;
-[best, f_best, history, best_hist] = genetic_algorithm(population, FRF_data, prop_mat, num_generations, stall_generations, 0.01, input_node, ground_node, v_IN);
+[best, f_best, history, best_hist] = genetic_algorithm(population, FRF_data, prop_mat, num_generations, stall_generations, 0.01, input_node, ground_node, v_IN, size_penal);
 
 graphics(best, f_best, history, best_hist, prop_mat, FRF_data, param.graphics)
 

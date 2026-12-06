@@ -1,4 +1,4 @@
-function [f] = fitness(individual,prop_matrix,output_element,bode_data,input_node,ground_node,v_IN)
+function [f] = fitness(individual,prop_matrix,output_element,bode_data,input_node,ground_node,v_IN, size_penal)
 %FITNESS Computes fitness of a candidate circuit design
 %   INPUTS: individual - "unwrapped" binary string containing connections
 %                       between elements
@@ -27,6 +27,8 @@ for rr=1:nn-1
 end
 top_mat=top_mat+top_mat.';
 
+num_elements = get_num_elements(top_mat);
+
 % evaluating the circuit
 [FRF_mag_constructed, FRF_phase_constructed] = eval_circuit(top_mat, prop_matrix, output_element,frequency_vector,input_node,ground_node,v_IN);
 
@@ -42,6 +44,9 @@ SSE_FRF_phase=sum(phase_err.^2);
 
 % fitness output
 f=SSE_FRF_mag/20^2+SSE_FRF_phase/90^2;
+
+% penalize number of elements
+f = f + size_penal*num_elements;
 
 if ~isfinite(f)
     f=1e10;   % penalty for circuits that couldn't be simulated
