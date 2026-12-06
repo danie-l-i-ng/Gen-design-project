@@ -1,4 +1,4 @@
-function [population_output]=generate_candiate(population_size,size_range,rule_chances,parts)
+function [population_output]=generate_candiate(population_size,size_range,rule_weights,parts)
 %   GENERATE_CANDIATE: generates a population of candidates for the genetic
 %                       algorithm
 %   INPUTS: population_size -
@@ -8,6 +8,9 @@ function [population_output]=generate_candiate(population_size,size_range,rule_c
 %   OUTPUTS: population_output -
 
 population_output=struct('types',{},'netlist',{},'bits',{});
+
+% make rule_weights sum to 1
+rule_chances = rule_weights/sum(rule_weights);
 
 for ii=1:1:population_size
 

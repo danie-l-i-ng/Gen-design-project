@@ -9,12 +9,10 @@ function [best, f_best, history, best_hist] = genetic_algorithm(population, bode
 warning('off', 'MATLAB:singularMatrix');
 warning('off', 'MATLAB:nearlySingularMatrix');
 tol=sqrt(eps);
-
 np=numel(population);
 n_bin=size(parts, 1); 
 history=zeros(n_gen, 1);
 
-stall_limit=40;  
 stall=0;
 
 % evaluate the initial population

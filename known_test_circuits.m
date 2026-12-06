@@ -20,22 +20,7 @@ L_list = [1e-6 3.3e-6 6.8e-6 15e-6 33e-6 100e-6 220e-6 470e-6 1e-3 3.3e-3;
 r = R_list(1,:);  c = C_list(1,:);  l = L_list(1,:);
 
 % build parts bin
-parts = [];
-for i = 1:size(R_list,2)
-    for j = 1:R_list(2,i)
-        parts = [parts; R_list(1,i) 0 0];
-    end
-end
-for i = 1:size(C_list,2)
-    for j = 1:C_list(2,i)
-        parts = [parts; 0 C_list(1,i) 0];
-    end
-end
-for i = 1:size(L_list,2)
-    for j = 1:L_list(2,i)
-        parts = [parts; 0 0 L_list(1,i)];
-    end
-end
+parts = build_property_matrix(R_list,C_list,L_list);
 
 if circuit_type == "Standard"
 
