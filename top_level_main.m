@@ -29,7 +29,7 @@ c_list = [100e-6 10e-6  22e-9 104e-9;
 l_list = [1e-6 3.3e-6 6.8e-6 15e-6 33e-6 100e-6 220e-6 470e-6 1e-3 3.3e-3;
           1    1      1      1     1     1      1      1      1    1];
 
-FRF_data = readmatrix("FRF_data_demo1.csv");
+FRF_data = readmatrix("t09_noisy_measurement.csv");
 
 param.random_seed = 43;
 param.generation.num_population = 100;
