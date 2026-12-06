@@ -26,11 +26,11 @@ v_IN=1;
 
 figure;
 subplot(2,1,1);
-semilogx(FRF_data(:,1), 20*log10(FRF_data(:,2)), FRF_data(:,1), 20*log10(mag_best), '--');
+semilogx(FRF_data(:,1), 20*log10(FRF_data(:,2)), 'b.', FRF_data(:,1), 20*log10(mag_best), 'r--');
 set(gcf,'color','w');
 ylabel('Magnitude (dB)'); legend('target', 'GA best'); grid on;
 subplot(2,1,2);
-semilogx(FRF_data(:,1), FRF_data(:,3), FRF_data(:,1), phase_best, '--');
+semilogx(FRF_data(:,1), FRF_data(:,3), 'b.', FRF_data(:,1), phase_best, 'r--');
 ylabel('Phase (deg)'); xlabel('\omega (rad/s)'); grid on; set(gcf,'color','w');
 
 % schematics

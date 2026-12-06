@@ -32,7 +32,7 @@ l_list = [1e-6 3.3e-6 6.8e-6 15e-6 33e-6 100e-6 220e-6 470e-6 1e-3 3.3e-3;
 FRF_data = readmatrix("FRF_data_demo1.csv");
 
 
-param.random_seed = 
+param.random_seed = 42;
 param.generation.num_population = 100;
 param.generation.size_range = [1 20];
 param.generation.rule_weights = [1 1 1];
